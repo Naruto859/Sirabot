@@ -71,11 +71,23 @@ export const BedrockDiscoverySchema = z
   .strict()
   .optional();
 
+export const CustomModelEntrySchema = z
+  .object({
+    name: z.string().min(1),
+    endpointUrl: z.string().url(),
+    apiKey: z.string().optional(),
+    modelId: z.string().optional(),
+    validated: z.boolean().optional(),
+    active: z.boolean().optional(),
+  })
+  .strict();
+
 export const ModelsConfigSchema = z
   .object({
     mode: z.union([z.literal("merge"), z.literal("replace")]).optional(),
     providers: z.record(z.string(), ModelProviderSchema).optional(),
     bedrockDiscovery: BedrockDiscoverySchema,
+    customModels: z.record(z.string(), CustomModelEntrySchema).optional(),
   })
   .strict()
   .optional();

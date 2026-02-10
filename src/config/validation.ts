@@ -132,15 +132,15 @@ export function validateConfigObject(
 
 export function validateConfigObjectWithPlugins(raw: unknown):
   | {
-      ok: true;
-      config: OpenClawConfig;
-      warnings: ConfigValidationIssue[];
-    }
+    ok: true;
+    config: OpenClawConfig;
+    warnings: ConfigValidationIssue[];
+  }
   | {
-      ok: false;
-      issues: ConfigValidationIssue[];
-      warnings: ConfigValidationIssue[];
-    } {
+    ok: false;
+    issues: ConfigValidationIssue[];
+    warnings: ConfigValidationIssue[];
+  } {
   const base = validateConfigObject(raw);
   if (!base.ok) {
     return { ok: false, issues: base.issues, warnings: [] };
@@ -347,6 +347,19 @@ export function validateConfigObjectWithPlugins(raw: unknown):
         path: `plugins.entries.${pluginId}`,
         message: `plugin disabled (${reason ?? "disabled"}) but config is present`,
       });
+    }
+  }
+
+  // Warn about unvalidated custom model entries
+  const customModels = config.models?.customModels;
+  if (customModels && typeof customModels === "object") {
+    for (const [modelKey, entry] of Object.entries(customModels)) {
+      if (!entry.validated) {
+        warnings.push({
+          path: `models.customModels.${modelKey}`,
+          message: `custom model "${entry.name}" has not been validated — run connection check before use`,
+        });
+      }
     }
   }
 
